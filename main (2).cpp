@@ -60,29 +60,6 @@ class NGO {
         return -1;
     }
 
-    void loadData() {
-        ifstream file(dataFile);
-        string line;
-        int highest = 0;
-
-        while (getline(file, line)) {
-            stringstream ss(line);
-            string id, fund, donor, amountText;
-            if (!getline(ss, id, '|') || !getline(ss, fund, '|') ||
-                !getline(ss, donor, '|') || !getline(ss, amountText)) continue;
-
-            try {
-                int index = findFund(fund + " Fund");
-                int receipt = stoi(id);
-                double amount = stod(amountText);
-                if (index >= 0 && amount > 0) {
-                    funds[index] += amount;
-                    if (receipt > highest) highest = receipt;
-                }
-            } catch (...) {}
-        }
-        Fund::setReceipts(highest);
-    }
 
     void donate(int index) {
         string donor;
@@ -179,7 +156,14 @@ class NGO {
     }
 
 public:
-    NGO() { loadData(); }
+    // Every new execution starts with the original balances and empty history.
+    NGO() {
+        Fund::setReceipts(0);
+        ofstream resetFile(dataFile, ios::trunc);
+        if (!resetFile) {
+            throw runtime_error("Cannot reset donation history file.");
+        }
+    }
 
     void run() {
         int choice;
